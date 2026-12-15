@@ -1,0 +1,103 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-marketer
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.marketermarketstatistics.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-marketer")
+  (:iri-base "https://itonami.cloud/ns/marketer-market-statistics#")
+
+  (class :marketer-market-statistics/DatasetCatalogEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:marketer-market-statistics/DomainGovernedArtifact])
+    (:primary-key :marketer-market-statistics/entityId)
+    (:required [:marketer-market-statistics/entityId :marketer-market-statistics/datasetId :marketer-market-statistics/sourceUrl :marketer-market-statistics/sourceName :marketer-market-statistics/updateFrequency :marketer-market-statistics/collectionStatus :marketer-market-statistics/lastVerifiedAt])
+    (:invariant "sourceUrl must have been verified with a 2xx response before collectionStatus is set to verified.")
+    (:meaning "Authoritative metadata record in catalog.edn; the single source of truth for dataset provenance and collection status."))
+
+  (class :marketer-market-statistics/ObservationFact
+    (:extends [:kotoba/Resource])
+    (:implements [:marketer-market-statistics/DomainGovernedArtifact])
+    (:primary-key :marketer-market-statistics/entityId)
+    (:required [:marketer-market-statistics/entityId :marketer-market-statistics/datasetId :marketer-market-statistics/measureName :marketer-market-statistics/geoCode :marketer-market-statistics/periodYear :marketer-market-statistics/periodQuarter :marketer-market-statistics/observationValue])
+    (:invariant "observationValue must be non-null and datasetId must reference an existing DatasetCatalogEntry.")
+    (:meaning "Immutable measured data point; the atomic unit of the fact layer, strictly separated from dimension metadata."))
+
+  (class :marketer-market-statistics/ClassificationDimension
+    (:extends [:kotoba/Resource])
+    (:implements [:marketer-market-statistics/DomainGovernedArtifact])
+    (:primary-key :marketer-market-statistics/entityId)
+    (:required [:marketer-market-statistics/entityId :marketer-market-statistics/classificationSystem :marketer-market-statistics/dimensionCode :marketer-market-statistics/dimensionLabel :marketer-market-statistics/parentCode :marketer-market-statistics/isActive])
+    (:invariant "dimensionCode must be unique within its classificationSystem; parentCode must reference an existing ClassificationDimension or be null.")
+    (:meaning "Normalized dimension value within a classification taxonomy (ISIC, COFOG, CPC, HS, age_band); enables consistent cross-dataset comparison."))
+
+  (class :marketer-market-statistics/AggregationResult
+    (:extends [:kotoba/Resource])
+    (:implements [:marketer-market-statistics/DomainGovernedArtifact])
+    (:primary-key :marketer-market-statistics/entityId)
+    (:required [:marketer-market-statistics/entityId :marketer-market-statistics/aggregationType :marketer-market-statistics/groupByDimensions :marketer-market-statistics/resultRowCount :marketer-market-statistics/computedAt :marketer-market-statistics/parquetPath])
+    (:invariant "computedAt must be after the latest observation periodYear referenced in sourceObservations.")
+    (:meaning "Computed OLAP output derived from observation facts; materialized as Parquet for browser-side DuckDB-Wasm rendering."))
+
+  (class :marketer-market-statistics/CatalogReport
+    (:extends [:kotoba/Resource])
+    (:implements [:marketer-market-statistics/DomainGovernedArtifact])
+    (:primary-key :marketer-market-statistics/entityId)
+    (:required [:marketer-market-statistics/entityId :marketer-market-statistics/reportTimestamp :marketer-market-statistics/totalEntries :marketer-market-statistics/verifiedCount :marketer-market-statistics/unreachableCount :marketer-market-statistics/reportOutput])
+    (:invariant "verifiedCount plus unreachableCount must equal totalEntries.")
+    (:meaning "Point-in-time diagnostic snapshot of catalog health; produced by scripts/catalog-report.cljk for operator verification."))
+
+  (relation :marketer-market-statistics/datasetHasObservations
+    (:from :marketer-market-statistics/DatasetCatalogEntry)
+    (:to :marketer-market-statistics/ObservationFact)
+    (:foreign-key :marketer-market-statistics/entityId))
+
+  (relation :marketer-market-statistics/observationUsesDimension
+    (:from :marketer-market-statistics/ObservationFact)
+    (:to :marketer-market-statistics/ClassificationDimension)
+    (:foreign-key :marketer-market-statistics/entityId))
+
+  (relation :marketer-market-statistics/aggregationDerivedFromObservations
+    (:from :marketer-market-statistics/AggregationResult)
+    (:to :marketer-market-statistics/ObservationFact)
+    (:foreign-key :marketer-market-statistics/entityId))
+
+  (relation :marketer-market-statistics/catalogReportCoversEntries
+    (:from :marketer-market-statistics/CatalogReport)
+    (:to :marketer-market-statistics/DatasetCatalogEntry)
+    (:foreign-key :marketer-market-statistics/entityId))
+
+  (action :marketer-market-statistics/verify-dataset-source-url
+    (:target :marketer-market-statistics/DatasetCatalogEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Checks the sourceUrl of a catalog entry for a 2xx HTTP response and updates collectionStatus and lastVerifiedAt accordingly."))
+
+  (action :marketer-market-statistics/normalize-observation-dimensions
+    (:target :marketer-market-statistics/ObservationFact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Maps raw classification codes from a source dataset to the canonical ClassificationDimension codes (e.g., IPQC to ISIC Rev.5)."))
+
+  (action :marketer-market-statistics/compute-olap-aggregation
+    (:target :marketer-market-statistics/AggregationResult)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new aggregation by grouping observations by selected dimensions and computing cross-tabulation, trend, or share metrics."))
+
+  (action :marketer-market-statistics/generate-catalog-report
+    (:target :marketer-market-statistics/CatalogReport)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs the catalog-report script to produce a point-in-time summary of dataset verification status across all catalog entries."))
+
+  (action :marketer-market-statistics/register-classification-dimension
+    (:target :marketer-market-statistics/ClassificationDimension)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Adds a new dimension value to a classification system, optionally linking it to a parent dimension for hierarchical rollup."))
+
+)
