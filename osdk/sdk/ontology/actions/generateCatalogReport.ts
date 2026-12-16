@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace generateCatalogReport {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    coverageRatio: {
+      displayName: 'CoverageRatio';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -35,34 +47,40 @@ export namespace generateCatalogReport {
       nullable: false;
       type: 'string';
     };
+    failedEntries: {
+      displayName: 'FailedEntries';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    reportOutput: {
-      displayName: 'ReportOutput';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    reportTimestamp: {
-      displayName: 'ReportTimestamp';
+    reportDate: {
+      displayName: 'ReportDate';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     totalEntries: {
       displayName: 'TotalEntries';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
-    };
-    unreachableCount: {
-      displayName: 'UnreachableCount';
-      multiplicity: false;
-      nullable: true;
       type: 'integer';
     };
     updatedAt: {
@@ -71,24 +89,28 @@ export namespace generateCatalogReport {
       nullable: true;
       type: 'timestamp';
     };
+    validatedEntries: {
+      displayName: 'ValidatedEntries';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
     validationDigest: {
       displayName: 'ValidationDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    verifiedCount: {
-      displayName: 'VerifiedCount';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
   };
 
   /**
-   * Runs the catalog-report script to produce a point-in-time summary of dataset verification status across all catalog entries.
+   * Generates a point-in-time report summarizing dataset catalog health, including validation coverage, failed entries, and overall catalog completeness metrics.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly coverageRatio?: ActionParam.PrimitiveType<'double'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -97,27 +119,29 @@ export namespace generateCatalogReport {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
+    readonly failedEntries?: ActionParam.PrimitiveType<'integer'> | null;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly reportOutput?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly reportTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+    readonly reportDate: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly totalEntries: ActionParam.PrimitiveType<'integer'>;
 
-    readonly unreachableCount?: ActionParam.PrimitiveType<'integer'> | null;
-
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+    readonly validatedEntries: ActionParam.PrimitiveType<'integer'>;
 
-    readonly verifiedCount: ActionParam.PrimitiveType<'integer'>;
+    readonly validationDigest: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Runs the catalog-report script to produce a point-in-time summary of dataset verification status across all catalog entries.
+     * Generates a point-in-time report summarizing dataset catalog health, including validation coverage, failed entries, and overall catalog completeness metrics.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: generateCatalogReport.Params,
@@ -132,29 +156,32 @@ export namespace generateCatalogReport {
 }
 
 /**
- * Runs the catalog-report script to produce a point-in-time summary of dataset verification status across all catalog entries.
+ * Generates a point-in-time report summarizing dataset catalog health, including validation coverage, failed entries, and overall catalog completeness metrics.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"double">} [coverageRatio]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"integer">} [failedEntries]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [reportOutput]
- * @param {ActionParam.PrimitiveType<"timestamp">} reportTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} reportDate
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"integer">} totalEntries
- * @param {ActionParam.PrimitiveType<"integer">} [unreachableCount]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
+ * @param {ActionParam.PrimitiveType<"integer">} validatedEntries
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"integer">} verifiedCount
  */
 export interface generateCatalogReport extends ActionDefinition<generateCatalogReport.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'generateCatalogReport';
-    description: 'Runs the catalog-report script to produce a point-in-time summary of dataset verification status across all catalog entries.';
+    description: 'Generates a point-in-time report summarizing dataset catalog health, including validation coverage, failed entries, and overall catalog completeness metrics.';
     displayName: 'Generate Catalog Report';
     modifiedEntities: {
       CatalogReport: {

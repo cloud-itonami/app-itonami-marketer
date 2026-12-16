@@ -3,6 +3,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ObservationFact } from './ObservationFact.js';
 import type { CatalogReport } from './CatalogReport.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,44 +20,49 @@ import type {
 
 export namespace DatasetCatalogEntry {
   export type PropertyKeys =
-    | 'collectionStatus'
+    | 'canonicalTargetId'
+    | 'catalogStatus'
     | 'createdAt'
-    | 'datasetId'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastVerifiedAt'
+    | 'lastValidatedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'sourceName'
     | 'sourceUrl'
     | 'updatedAt'
     | 'updateFrequency'
+    | 'urlValidated'
     | 'validationDigest';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly coveringReport: $SingleLinkAccessor<CatalogReport>;
     readonly observations: ObservationFact.ObjectSet;
-    readonly reportSource: $SingleLinkAccessor<CatalogReport>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CollectionStatus'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly collectionStatus: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CatalogStatus'
+     */
+    readonly catalogStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DatasetId'
-     */
-    readonly datasetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -83,9 +90,21 @@ export namespace DatasetCatalogEntry {
     /**
      *   property status: active
      *
-     *   display name: 'LastVerifiedAt'
+     *   display name: 'LastValidatedAt'
      */
-    readonly lastVerifiedAt: $PropType['timestamp'] | undefined;
+    readonly lastValidatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -110,6 +129,12 @@ export namespace DatasetCatalogEntry {
      *   display name: 'UpdateFrequency'
      */
     readonly updateFrequency: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'UrlValidated'
+     */
+    readonly urlValidated: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +171,7 @@ export interface DatasetCatalogEntry extends $ObjectTypeDefinition {
     strictProps: DatasetCatalogEntry.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DatasetCatalogEntry';
-    description: 'A metadata record in catalog.edn representing a single dataset source, with collection status and classification mapping.';
+    description: 'A registered dataset in the catalog.edn source-of-truth, tracking metadata about official statistical sources (World Bank, OECD, IMF, UN, etc.) including URL validation status and';
     displayName: 'Dataset Catalog Entry';
     icon: {
       type: 'blueprint';
@@ -155,14 +180,16 @@ export interface DatasetCatalogEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      coveringReport: $ObjectMetadata.Link<CatalogReport, false>;
       observations: $ObjectMetadata.Link<ObservationFact, true>;
-      reportSource: $ObjectMetadata.Link<CatalogReport, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -171,21 +198,21 @@ export interface DatasetCatalogEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CollectionStatus'
+       *   display name: 'CanonicalTargetId'
        */
-      collectionStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CatalogStatus'
+       */
+      catalogStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DatasetId'
-       */
-      datasetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -213,9 +240,21 @@ export interface DatasetCatalogEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastVerifiedAt'
+       *   display name: 'LastValidatedAt'
        */
-      lastVerifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastValidatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -240,6 +279,12 @@ export interface DatasetCatalogEntry extends $ObjectTypeDefinition {
        *   display name: 'UpdateFrequency'
        */
       updateFrequency: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'UrlValidated'
+       */
+      urlValidated: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *

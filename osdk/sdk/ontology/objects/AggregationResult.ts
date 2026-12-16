@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ObservationFact } from './ObservationFact.js';
+import type { ClassificationDimension } from './ClassificationDimension.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,6 +19,7 @@ import type {
 export namespace AggregationResult {
   export type PropertyKeys =
     | 'aggregationType'
+    | 'canonicalTargetId'
     | 'computedAt'
     | 'createdAt'
     | 'egressPermitted'
@@ -25,12 +27,15 @@ export namespace AggregationResult {
     | 'executionMode'
     | 'governanceStatus'
     | 'groupByDimensions'
-    | 'parquetPath'
-    | 'resultRowCount'
+    | 'isStale'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'resultCount'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly groupingDimension: $SingleLinkAccessor<ClassificationDimension>;
     readonly sourceObservations: ObservationFact.ObjectSet;
   }
 
@@ -41,6 +46,12 @@ export namespace AggregationResult {
      *   display name: 'AggregationType'
      */
     readonly aggregationType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +97,27 @@ export namespace AggregationResult {
     /**
      *   property status: active
      *
-     *   display name: 'ParquetPath'
+     *   display name: 'IsStale'
      */
-    readonly parquetPath: $PropType['string'] | undefined;
+    readonly isStale: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ResultRowCount'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly resultRowCount: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ResultCount'
+     */
+    readonly resultCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +160,7 @@ export interface AggregationResult extends $ObjectTypeDefinition {
     strictProps: AggregationResult.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AggregationResult';
-    description: 'A computed OLAP result (cross-tabulation, trend, or share) derived from observation facts grouped by dimensions.';
+    description: 'An OLAP aggregation computed across observations, supporting cross-tabulations by country, industry, age, and product with trend, share, and comparison analyses.';
     displayName: 'Aggregation Result';
     icon: {
       type: 'blueprint';
@@ -146,12 +169,13 @@ export interface AggregationResult extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      groupingDimension: $ObjectMetadata.Link<ClassificationDimension, false>;
       sourceObservations: $ObjectMetadata.Link<ObservationFact, true>;
     };
     pluralDisplayName: '';
@@ -164,6 +188,12 @@ export interface AggregationResult extends $ObjectTypeDefinition {
        *   display name: 'AggregationType'
        */
       aggregationType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +239,27 @@ export interface AggregationResult extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ParquetPath'
+       *   display name: 'IsStale'
        */
-      parquetPath: $PropertyDef<'string', 'nullable', 'single'>;
+      isStale: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ResultRowCount'
+       *   display name: 'OntologyVerificationState'
        */
-      resultRowCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ResultCount'
+       */
+      resultCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

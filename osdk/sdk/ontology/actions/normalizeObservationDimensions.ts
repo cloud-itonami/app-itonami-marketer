@@ -11,17 +11,35 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace normalizeObservationDimensions {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    classificationCode: {
+      displayName: 'ClassificationCode';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    classificationSystem: {
+      displayName: 'ClassificationSystem';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    countryCode: {
+      displayName: 'CountryCode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    datasetId: {
-      displayName: 'DatasetId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -41,41 +59,41 @@ export namespace normalizeObservationDimensions {
       nullable: false;
       type: 'string';
     };
-    geoCode: {
-      displayName: 'GeoCode';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    measureName: {
-      displayName: 'MeasureName';
+    ingestedAt: {
+      displayName: 'IngestedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    observationPeriod: {
+      displayName: 'ObservationPeriod';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    observationValue: {
-      displayName: 'ObservationValue';
+    observedValue: {
+      displayName: 'ObservedValue';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'double';
     };
-    periodQuarter: {
-      displayName: 'PeriodQuarter';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
     };
-    periodYear: {
-      displayName: 'PeriodYear';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,12 +110,18 @@ export namespace normalizeObservationDimensions {
   };
 
   /**
-   * Maps raw classification codes from a source dataset to the canonical ClassificationDimension codes (e.g., IPQC to ISIC Rev.5).
+   * Applies normalization rules to map raw classification codes from source datasets into the canonical dimension codes, handling system aliasing (e.g., IPQC to ISIC) and age band stan
    */
   export interface Params {
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly datasetId: ActionParam.PrimitiveType<'string'>;
+    readonly classificationCode?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly classificationSystem?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly countryCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -105,17 +129,17 @@ export namespace normalizeObservationDimensions {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly geoCode: ActionParam.PrimitiveType<'string'>;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly measureName: ActionParam.PrimitiveType<'string'>;
+    readonly ingestedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly observationValue?: ActionParam.PrimitiveType<'double'> | null;
+    readonly observationPeriod: ActionParam.PrimitiveType<'string'>;
 
-    readonly periodQuarter?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly observedValue: ActionParam.PrimitiveType<'double'>;
 
-    readonly periodYear?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace normalizeObservationDimensions {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Maps raw classification codes from a source dataset to the canonical ClassificationDimension codes (e.g., IPQC to ISIC Rev.5).
+     * Applies normalization rules to map raw classification codes from source datasets into the canonical dimension codes, handling system aliasing (e.g., IPQC to ISIC) and age band stan
      */
     applyAction<OP extends ApplyActionOptions>(
       args: normalizeObservationDimensions.Params,
@@ -140,30 +164,33 @@ export namespace normalizeObservationDimensions {
 }
 
 /**
- * Maps raw classification codes from a source dataset to the canonical ClassificationDimension codes (e.g., IPQC to ISIC Rev.5).
+ * Applies normalization rules to map raw classification codes from source datasets into the canonical dimension codes, handling system aliasing (e.g., IPQC to ISIC) and age band stan
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} [classificationCode]
+ * @param {ActionParam.PrimitiveType<"string">} [classificationSystem]
+ * @param {ActionParam.PrimitiveType<"string">} countryCode
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} datasetId
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} geoCode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} measureName
- * @param {ActionParam.PrimitiveType<"double">} [observationValue]
- * @param {ActionParam.PrimitiveType<"integer">} [periodQuarter]
- * @param {ActionParam.PrimitiveType<"integer">} [periodYear]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [ingestedAt]
+ * @param {ActionParam.PrimitiveType<"string">} observationPeriod
+ * @param {ActionParam.PrimitiveType<"double">} observedValue
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface normalizeObservationDimensions extends ActionDefinition<normalizeObservationDimensions.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'normalizeObservationDimensions';
-    description: 'Maps raw classification codes from a source dataset to the canonical ClassificationDimension codes (e.g., IPQC to ISIC Rev.5).';
+    description: 'Applies normalization rules to map raw classification codes from source datasets into the canonical dimension codes, handling system aliasing (e.g., IPQC to ISIC) and age band stan';
     displayName: 'Normalize Observation Dimensions';
     modifiedEntities: {
       ObservationFact: {

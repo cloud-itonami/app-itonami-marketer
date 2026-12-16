@@ -2,7 +2,7 @@
   "actionTypes": {
     "compute-olap-aggregation": {
       "apiName": "compute-olap-aggregation",
-      "description": "Creates a new aggregation by grouping observations by selected dimensions and computing cross-tabulation, trend, or share metrics.",
+      "description": "Computes an OLAP aggregation across observation facts grouped by specified dimensions, producing trend, share, or comparison analysis results.",
       "displayName": "Compute OLAP Aggregation",
       "operations": [
         {
@@ -18,6 +18,15 @@
           "description": "",
           "displayName": "AggregationType",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "computedAt": {
@@ -127,21 +136,39 @@
           "required": true,
           "typeClasses": []
         },
-        "parquetPath": {
+        "isStale": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsStale",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ParquetPath",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "resultRowCount": {
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "resultCount": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "ResultRowCount",
+          "displayName": "ResultCount",
           "required": true,
           "typeClasses": []
         },
@@ -169,7 +196,7 @@
     },
     "generate-catalog-report": {
       "apiName": "generate-catalog-report",
-      "description": "Runs the catalog-report script to produce a point-in-time summary of dataset verification status across all catalog entries.",
+      "description": "Generates a point-in-time report summarizing dataset catalog health, including validation coverage, failed entries, and overall catalog completeness metrics.",
       "displayName": "Generate Catalog Report",
       "operations": [
         {
@@ -178,6 +205,24 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "coverageRatio": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "CoverageRatio",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -232,6 +277,15 @@
             }
           }
         },
+        "failedEntries": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "FailedEntries",
+          "required": false,
+          "typeClasses": []
+        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -267,22 +321,31 @@
             }
           }
         },
-        "reportOutput": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ReportOutput",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "reportTimestamp": {
+        "reportDate": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "ReportTimestamp",
+          "displayName": "ReportDate",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "totalEntries": {
@@ -294,15 +357,6 @@
           "required": true,
           "typeClasses": []
         },
-        "unreachableCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "UnreachableCount",
-          "required": false,
-          "typeClasses": []
-        },
         "updatedAt": {
           "dataType": {
             "type": "timestamp"
@@ -310,6 +364,15 @@
           "description": "",
           "displayName": "UpdatedAt",
           "required": false,
+          "typeClasses": []
+        },
+        "validatedEntries": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ValidatedEntries",
+          "required": true,
           "typeClasses": []
         },
         "validationDigest": {
@@ -320,15 +383,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "verifiedCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "VerifiedCount",
-          "required": true,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.generate-catalog-report",
@@ -336,7 +390,7 @@
     },
     "normalize-observation-dimensions": {
       "apiName": "normalize-observation-dimensions",
-      "description": "Maps raw classification codes from a source dataset to the canonical ClassificationDimension codes (e.g., IPQC to ISIC Rev.5).",
+      "description": "Applies normalization rules to map raw classification codes from source datasets into the canonical dimension codes, handling system aliasing (e.g., IPQC to ISIC) and age band stan",
       "displayName": "Normalize Observation Dimensions",
       "operations": [
         {
@@ -345,21 +399,48 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "classificationCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ClassificationCode",
+          "required": false,
+          "typeClasses": []
+        },
+        "classificationSystem": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ClassificationSystem",
+          "required": false,
+          "typeClasses": []
+        },
+        "countryCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CountryCode",
+          "required": true,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "datasetId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DatasetId",
           "required": true,
           "typeClasses": []
         },
@@ -408,15 +489,6 @@
             }
           }
         },
-        "geoCode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GeoCode",
-          "required": true,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -452,39 +524,48 @@
             }
           }
         },
-        "measureName": {
+        "ingestedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "IngestedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "observationPeriod": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "MeasureName",
+          "displayName": "ObservationPeriod",
           "required": true,
           "typeClasses": []
         },
-        "observationValue": {
+        "observedValue": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "ObservationValue",
+          "displayName": "ObservedValue",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "periodQuarter": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "PeriodQuarter",
-          "required": false,
-          "typeClasses": []
-        },
-        "periodYear": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "PeriodYear",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -512,7 +593,7 @@
     },
     "register-classification-dimension": {
       "apiName": "register-classification-dimension",
-      "description": "Adds a new dimension value to a classification system, optionally linking it to a parent dimension for hierarchical rollup.",
+      "description": "Registers a new classification dimension within a specified system (ISIC, COFOG, CPC, etc.) with optional parent hierarchy and activates it for use in observation normalization.",
       "displayName": "Register Classification Dimension",
       "operations": [
         {
@@ -521,6 +602,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "classificationSystem": {
           "dataType": {
             "type": "string"
@@ -548,12 +638,12 @@
           "required": true,
           "typeClasses": []
         },
-        "dimensionLabel": {
+        "dimensionName": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "DimensionLabel",
+          "displayName": "DimensionName",
           "required": true,
           "typeClasses": []
         },
@@ -646,12 +736,39 @@
           "required": false,
           "typeClasses": []
         },
-        "parentCode": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ParentCode",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "parentDimensionCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ParentDimensionCode",
+          "required": false,
+          "typeClasses": []
+        },
+        "registeredAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RegisteredAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -679,7 +796,7 @@
     },
     "verify-dataset-source-url": {
       "apiName": "verify-dataset-source-url",
-      "description": "Checks the sourceUrl of a catalog entry for a 2xx HTTP response and updates collectionStatus and lastVerifiedAt accordingly.",
+      "description": "Checks whether the source URL for a dataset catalog entry returns a 2xx HTTP status and updates the urlValidated and lastValidatedAt properties accordingly.",
       "displayName": "Verify Dataset Source URL",
       "operations": [
         {
@@ -688,12 +805,21 @@
         }
       ],
       "parameters": {
-        "collectionStatus": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CollectionStatus",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "catalogStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CatalogStatus",
           "required": false,
           "typeClasses": []
         },
@@ -703,15 +829,6 @@
           },
           "description": "",
           "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "datasetId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DatasetId",
           "required": true,
           "typeClasses": []
         },
@@ -795,12 +912,30 @@
             }
           }
         },
-        "lastVerifiedAt": {
+        "lastValidatedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastVerifiedAt",
+          "displayName": "LastValidatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -828,7 +963,7 @@
           },
           "description": "",
           "displayName": "UpdateFrequency",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -837,6 +972,15 @@
           },
           "description": "",
           "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "urlValidated": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "UrlValidated",
           "required": false,
           "typeClasses": []
         },
@@ -856,117 +1000,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-marketer under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "AggregationResult": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -978,8 +1114,17 @@
           "apiName": "sourceObservations",
           "cardinality": "MANY",
           "displayName": "sourceObservations",
-          "linkTypeRid": "ri.AggregationResult.aggregation-derived-from-observations.ObservationFact",
+          "linkTypeRid": "ri.AggregationResult.aggregation-derived-from.ObservationFact",
           "objectTypeApiName": "ObservationFact",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "groupingDimension",
+          "cardinality": "ONE",
+          "displayName": "groupingDimension",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.ClassificationDimension.dimension-groups-aggregation.AggregationResult",
+          "objectTypeApiName": "ClassificationDimension",
           "status": "ACTIVE"
         }
       ],
@@ -987,7 +1132,7 @@
         "aliases": [],
         "apiName": "AggregationResult",
         "datasources": [],
-        "description": "A computed OLAP result (cross-tabulation, trend, or share) derived from observation facts grouped by dimensions.",
+        "description": "An OLAP aggregation computed across observations, supporting cross-tabulations by country, industry, age, and product with trend, share, and comparison analyses.",
         "displayName": "Aggregation Result",
         "icon": {
           "color": "#2D72D2",
@@ -1003,6 +1148,18 @@
             },
             "displayName": "AggregationType",
             "rid": "ri.AggregationResult.aggregationType",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AggregationResult.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1093,24 +1250,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "parquetPath": {
+          "isStale": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "ParquetPath",
-            "rid": "ri.AggregationResult.parquetPath",
+            "displayName": "IsStale",
+            "rid": "ri.AggregationResult.isStale",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "resultRowCount": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AggregationResult.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AggregationResult.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "resultCount": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "ResultRowCount",
-            "rid": "ri.AggregationResult.resultRowCount",
+            "displayName": "ResultCount",
+            "rid": "ri.AggregationResult.resultCount",
             "status": {
               "type": "active"
             },
@@ -1151,7 +1332,7 @@
     "CatalogReport": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1163,7 +1344,7 @@
           "apiName": "coveredEntries",
           "cardinality": "MANY",
           "displayName": "coveredEntries",
-          "linkTypeRid": "ri.CatalogReport.catalog-report-covers-entries.DatasetCatalogEntry",
+          "linkTypeRid": "ri.CatalogReport.report-covers-catalog.DatasetCatalogEntry",
           "objectTypeApiName": "DatasetCatalogEntry",
           "status": "ACTIVE"
         }
@@ -1172,7 +1353,7 @@
         "aliases": [],
         "apiName": "CatalogReport",
         "datasources": [],
-        "description": "A point-in-time report generated by scripts/catalog-report.cljk summarizing the current state of the dataset catalog.",
+        "description": "A generated report summarizing the current state of the dataset catalog, including validation results, coverage gaps, and dataset health metrics.",
         "displayName": "Catalog Report",
         "icon": {
           "color": "#2D72D2",
@@ -1182,6 +1363,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CatalogReport.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "coverageRatio": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "CoverageRatio",
+            "rid": "ri.CatalogReport.coverageRatio",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1230,6 +1435,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "failedEntries": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "FailedEntries",
+            "rid": "ri.CatalogReport.failedEntries",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1242,24 +1459,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "reportOutput": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ReportOutput",
-            "rid": "ri.CatalogReport.reportOutput",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CatalogReport.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "reportTimestamp": {
+          "reportDate": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "ReportTimestamp",
-            "rid": "ri.CatalogReport.reportTimestamp",
+            "displayName": "ReportDate",
+            "rid": "ri.CatalogReport.reportDate",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CatalogReport.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1278,24 +1507,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "unreachableCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "UnreachableCount",
-            "rid": "ri.CatalogReport.unreachableCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "updatedAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "UpdatedAt",
             "rid": "ri.CatalogReport.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validatedEntries": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "ValidatedEntries",
+            "rid": "ri.CatalogReport.validatedEntries",
             "status": {
               "type": "active"
             },
@@ -1313,18 +1542,6 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "verifiedCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "VerifiedCount",
-            "rid": "ri.CatalogReport.verifiedCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.CatalogReport",
@@ -1336,7 +1553,7 @@
     "ClassificationDimension": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1345,12 +1562,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "appliedToObservation",
+          "apiName": "classifiedObservation",
           "cardinality": "ONE",
-          "displayName": "appliedToObservation",
+          "displayName": "classifiedObservation",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ObservationFact.observation-uses-dimension.ClassificationDimension",
+          "linkTypeRid": "ri.ObservationFact.observation-classified-by.ClassificationDimension",
           "objectTypeApiName": "ObservationFact",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "groupedAggregations",
+          "cardinality": "MANY",
+          "displayName": "groupedAggregations",
+          "linkTypeRid": "ri.ClassificationDimension.dimension-groups-aggregation.AggregationResult",
+          "objectTypeApiName": "AggregationResult",
           "status": "ACTIVE"
         }
       ],
@@ -1358,7 +1583,7 @@
         "aliases": [],
         "apiName": "ClassificationDimension",
         "datasources": [],
-        "description": "A normalized dimension value from a classification system (ISIC, COFOG, CPC, HS, age_band) used to categorize observations.",
+        "description": "A normalized classification dimension used to categorize observations, supporting multiple systems (ISIC/NAICS/NACE for industry, COFOG for government spending, CPC/HS for products",
         "displayName": "Classification Dimension",
         "icon": {
           "color": "#2D72D2",
@@ -1368,6 +1593,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ClassificationDimension.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "classificationSystem": {
             "dataType": {
               "type": "string"
@@ -1404,12 +1641,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "dimensionLabel": {
+          "dimensionName": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DimensionLabel",
-            "rid": "ri.ClassificationDimension.dimensionLabel",
+            "displayName": "DimensionName",
+            "rid": "ri.ClassificationDimension.dimensionName",
             "status": {
               "type": "active"
             },
@@ -1476,12 +1713,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "parentCode": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ParentCode",
-            "rid": "ri.ClassificationDimension.parentCode",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ClassificationDimension.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "parentDimensionCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ParentDimensionCode",
+            "rid": "ri.ClassificationDimension.parentDimensionCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "registeredAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RegisteredAt",
+            "rid": "ri.ClassificationDimension.registeredAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ClassificationDimension.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1522,7 +1795,7 @@
     "DatasetCatalogEntry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1534,17 +1807,35 @@
           "apiName": "observations",
           "cardinality": "MANY",
           "displayName": "observations",
-          "linkTypeRid": "ri.DatasetCatalogEntry.dataset-has-observations.ObservationFact",
+          "linkTypeRid": "ri.DatasetCatalogEntry.dataset-contains-observation.ObservationFact",
           "objectTypeApiName": "ObservationFact",
           "status": "ACTIVE"
         },
         {
-          "apiName": "reportSource",
+          "apiName": "coveringReport",
           "cardinality": "ONE",
-          "displayName": "reportSource",
+          "displayName": "coveringReport",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.CatalogReport.catalog-report-covers-entries.DatasetCatalogEntry",
+          "linkTypeRid": "ri.CatalogReport.report-covers-catalog.DatasetCatalogEntry",
           "objectTypeApiName": "CatalogReport",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.marketer-market-statistics-to-repository-anchor.DatasetCatalogEntry",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.marketer-market-statistics-to-canonical-parent.DatasetCatalogEntry",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1552,7 +1843,7 @@
         "aliases": [],
         "apiName": "DatasetCatalogEntry",
         "datasources": [],
-        "description": "A metadata record in catalog.edn representing a single dataset source, with collection status and classification mapping.",
+        "description": "A registered dataset in the catalog.edn source-of-truth, tracking metadata about official statistical sources (World Bank, OECD, IMF, UN, etc.) including URL validation status and",
         "displayName": "Dataset Catalog Entry",
         "icon": {
           "color": "#2D72D2",
@@ -1562,12 +1853,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "collectionStatus": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CollectionStatus",
-            "rid": "ri.DatasetCatalogEntry.collectionStatus",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DatasetCatalogEntry.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "catalogStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CatalogStatus",
+            "rid": "ri.DatasetCatalogEntry.catalogStatus",
             "status": {
               "type": "active"
             },
@@ -1580,18 +1883,6 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.DatasetCatalogEntry.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "datasetId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "DatasetId",
-            "rid": "ri.DatasetCatalogEntry.datasetId",
             "status": {
               "type": "active"
             },
@@ -1646,12 +1937,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastVerifiedAt": {
+          "lastValidatedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastVerifiedAt",
-            "rid": "ri.DatasetCatalogEntry.lastVerifiedAt",
+            "displayName": "LastValidatedAt",
+            "rid": "ri.DatasetCatalogEntry.lastValidatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DatasetCatalogEntry.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DatasetCatalogEntry.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1706,6 +2021,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "urlValidated": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "UrlValidated",
+            "rid": "ri.DatasetCatalogEntry.urlValidated",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "validationDigest": {
             "dataType": {
               "type": "string"
@@ -1728,7 +2055,7 @@
     "ObservationFact": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1741,24 +2068,24 @@
           "cardinality": "ONE",
           "displayName": "sourceDataset",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.DatasetCatalogEntry.dataset-has-observations.ObservationFact",
+          "linkTypeRid": "ri.DatasetCatalogEntry.dataset-contains-observation.ObservationFact",
           "objectTypeApiName": "DatasetCatalogEntry",
           "status": "ACTIVE"
         },
         {
-          "apiName": "dimensions",
+          "apiName": "classifiedDimensions",
           "cardinality": "MANY",
-          "displayName": "dimensions",
-          "linkTypeRid": "ri.ObservationFact.observation-uses-dimension.ClassificationDimension",
+          "displayName": "classifiedDimensions",
+          "linkTypeRid": "ri.ObservationFact.observation-classified-by.ClassificationDimension",
           "objectTypeApiName": "ClassificationDimension",
           "status": "ACTIVE"
         },
         {
-          "apiName": "aggregatedInto",
+          "apiName": "derivedAggregation",
           "cardinality": "ONE",
-          "displayName": "aggregatedInto",
+          "displayName": "derivedAggregation",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.AggregationResult.aggregation-derived-from-observations.ObservationFact",
+          "linkTypeRid": "ri.AggregationResult.aggregation-derived-from.ObservationFact",
           "objectTypeApiName": "AggregationResult",
           "status": "ACTIVE"
         }
@@ -1767,7 +2094,7 @@
         "aliases": [],
         "apiName": "ObservationFact",
         "datasources": [],
-        "description": "A single measured data point (fact) linking a dataset, measure, and dimension values to a numeric result.",
+        "description": "A single observed data point from a statistical dataset, representing a measured value for a specific country, time period, and classification dimension.",
         "displayName": "Observation Fact",
         "icon": {
           "color": "#2D72D2",
@@ -1777,24 +2104,60 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "createdAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.ObservationFact.createdAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ObservationFact.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "datasetId": {
+          "classificationCode": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DatasetId",
-            "rid": "ri.ObservationFact.datasetId",
+            "displayName": "ClassificationCode",
+            "rid": "ri.ObservationFact.classificationCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "classificationSystem": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ClassificationSystem",
+            "rid": "ri.ObservationFact.classificationSystem",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "countryCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CountryCode",
+            "rid": "ri.ObservationFact.countryCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.ObservationFact.createdAt",
             "status": {
               "type": "active"
             },
@@ -1837,18 +2200,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "geoCode": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "GeoCode",
-            "rid": "ri.ObservationFact.geoCode",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1861,48 +2212,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "measureName": {
+          "ingestedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "IngestedAt",
+            "rid": "ri.ObservationFact.ingestedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "observationPeriod": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "MeasureName",
-            "rid": "ri.ObservationFact.measureName",
+            "displayName": "ObservationPeriod",
+            "rid": "ri.ObservationFact.observationPeriod",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "observationValue": {
+          "observedValue": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "ObservationValue",
-            "rid": "ri.ObservationFact.observationValue",
+            "displayName": "ObservedValue",
+            "rid": "ri.ObservationFact.observedValue",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "periodQuarter": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "PeriodQuarter",
-            "rid": "ri.ObservationFact.periodQuarter",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ObservationFact.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "periodYear": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "PeriodYear",
-            "rid": "ri.ObservationFact.periodYear",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ObservationFact.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1939,54 +2302,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "marketerMarketStatisticsGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "marketerMarketStatisticsGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.marketer-market-statistics-to-repository-anchor.DatasetCatalogEntry",
+          "objectTypeApiName": "DatasetCatalogEntry",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "marketerMarketStatisticsDomainItems",
+          "cardinality": "MANY",
+          "displayName": "marketerMarketStatisticsDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.marketer-market-statistics-to-canonical-parent.DatasetCatalogEntry",
+          "objectTypeApiName": "DatasetCatalogEntry",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiMarketer",
-    "description": "Ontology for collecting, normalizing, and analyzing global market statistics across classification systems (ISIC, COFOG, CPC) with observation-fact separation.",
+    "description": "Ontology for collecting, normalizing, and analyzing global market statistics across classification systems (ISIC, COFOG, CPC) with governed dataset catalog and observation fact tracking.",
     "displayName": "Marketer Market Statistics Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-marketer-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

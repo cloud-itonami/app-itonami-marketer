@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ObservationFact } from './ObservationFact.js';
+import type { AggregationResult } from './AggregationResult.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +18,35 @@ import type {
 
 export namespace ClassificationDimension {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'classificationSystem'
     | 'createdAt'
     | 'dimensionCode'
-    | 'dimensionLabel'
+    | 'dimensionName'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isActive'
-    | 'parentCode'
+    | 'ontologyVerificationState'
+    | 'parentDimensionCode'
+    | 'registeredAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly appliedToObservation: $SingleLinkAccessor<ObservationFact>;
+    readonly classifiedObservation: $SingleLinkAccessor<ObservationFact>;
+    readonly groupedAggregations: AggregationResult.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -56,9 +68,9 @@ export namespace ClassificationDimension {
     /**
      *   property status: active
      *
-     *   display name: 'DimensionLabel'
+     *   display name: 'DimensionName'
      */
-    readonly dimensionLabel: $PropType['string'] | undefined;
+    readonly dimensionName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +104,27 @@ export namespace ClassificationDimension {
     /**
      *   property status: active
      *
-     *   display name: 'ParentCode'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly parentCode: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ParentDimensionCode'
+     */
+    readonly parentDimensionCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegisteredAt'
+     */
+    readonly registeredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +167,7 @@ export interface ClassificationDimension extends $ObjectTypeDefinition {
     strictProps: ClassificationDimension.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ClassificationDimension';
-    description: 'A normalized dimension value from a classification system (ISIC, COFOG, CPC, HS, age_band) used to categorize observations.';
+    description: 'A normalized classification dimension used to categorize observations, supporting multiple systems (ISIC/NAICS/NACE for industry, COFOG for government spending, CPC/HS for products';
     displayName: 'Classification Dimension';
     icon: {
       type: 'blueprint';
@@ -146,18 +176,25 @@ export interface ClassificationDimension extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      appliedToObservation: $ObjectMetadata.Link<ObservationFact, false>;
+      classifiedObservation: $ObjectMetadata.Link<ObservationFact, false>;
+      groupedAggregations: $ObjectMetadata.Link<AggregationResult, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,9 +216,9 @@ export interface ClassificationDimension extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DimensionLabel'
+       *   display name: 'DimensionName'
        */
-      dimensionLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      dimensionName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +252,27 @@ export interface ClassificationDimension extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ParentCode'
+       *   display name: 'OntologyVerificationState'
        */
-      parentCode: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ParentDimensionCode'
+       */
+      parentDimensionCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegisteredAt'
+       */
+      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
