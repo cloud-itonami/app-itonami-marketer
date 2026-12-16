@@ -1,0 +1,24 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-marketer
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.marketermarketstatistics.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-marketer")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 2)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 3707)
+    (:md/sha256 "7d153502993324e99fea0db519bce0f1ef25344d774f7188f7f40e3dd99cfdf6"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 10082)
+    (:md/sha256 "e081a927108ad45cea8eb8245d62d5d85f56d878e65a5f8bae1b98946f56f141"))
+
+)

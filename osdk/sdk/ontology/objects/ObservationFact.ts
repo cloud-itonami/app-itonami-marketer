@@ -19,23 +19,26 @@ import type {
 
 export namespace ObservationFact {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'classificationCode'
+    | 'classificationSystem'
+    | 'countryCode'
     | 'createdAt'
-    | 'datasetId'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'geoCode'
     | 'governanceStatus'
-    | 'measureName'
-    | 'observationValue'
-    | 'periodQuarter'
-    | 'periodYear'
+    | 'ingestedAt'
+    | 'observationPeriod'
+    | 'observedValue'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly aggregatedInto: $SingleLinkAccessor<AggregationResult>;
-    readonly dimensions: ClassificationDimension.ObjectSet;
+    readonly classifiedDimensions: ClassificationDimension.ObjectSet;
+    readonly derivedAggregation: $SingleLinkAccessor<AggregationResult>;
     readonly sourceDataset: $SingleLinkAccessor<DatasetCatalogEntry>;
   }
 
@@ -43,15 +46,33 @@ export namespace ObservationFact {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DatasetId'
+     *   display name: 'ClassificationCode'
      */
-    readonly datasetId: $PropType['string'] | undefined;
+    readonly classificationCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ClassificationSystem'
+     */
+    readonly classificationSystem: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CountryCode'
+     */
+    readonly countryCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CreatedAt'
+     */
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -73,39 +94,39 @@ export namespace ObservationFact {
     /**
      *   property status: active
      *
-     *   display name: 'GeoCode'
-     */
-    readonly geoCode: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MeasureName'
+     *   display name: 'IngestedAt'
      */
-    readonly measureName: $PropType['string'] | undefined;
+    readonly ingestedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ObservationValue'
+     *   display name: 'ObservationPeriod'
      */
-    readonly observationValue: $PropType['double'] | undefined;
+    readonly observationPeriod: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PeriodQuarter'
+     *   display name: 'ObservedValue'
      */
-    readonly periodQuarter: $PropType['integer'] | undefined;
+    readonly observedValue: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PeriodYear'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly periodYear: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -148,7 +169,7 @@ export interface ObservationFact extends $ObjectTypeDefinition {
     strictProps: ObservationFact.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ObservationFact';
-    description: 'A single measured data point (fact) linking a dataset, measure, and dimension values to a numeric result.';
+    description: 'A single observed data point from a statistical dataset, representing a measured value for a specific country, time period, and classification dimension.';
     displayName: 'Observation Fact';
     icon: {
       type: 'blueprint';
@@ -157,14 +178,14 @@ export interface ObservationFact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      aggregatedInto: $ObjectMetadata.Link<AggregationResult, false>;
-      dimensions: $ObjectMetadata.Link<ClassificationDimension, true>;
+      classifiedDimensions: $ObjectMetadata.Link<ClassificationDimension, true>;
+      derivedAggregation: $ObjectMetadata.Link<AggregationResult, false>;
       sourceDataset: $ObjectMetadata.Link<DatasetCatalogEntry, false>;
     };
     pluralDisplayName: '';
@@ -174,15 +195,33 @@ export interface ObservationFact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DatasetId'
+       *   display name: 'ClassificationCode'
        */
-      datasetId: $PropertyDef<'string', 'nullable', 'single'>;
+      classificationCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ClassificationSystem'
+       */
+      classificationSystem: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CountryCode'
+       */
+      countryCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CreatedAt'
+       */
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -204,39 +243,39 @@ export interface ObservationFact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GeoCode'
-       */
-      geoCode: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MeasureName'
+       *   display name: 'IngestedAt'
        */
-      measureName: $PropertyDef<'string', 'nullable', 'single'>;
+      ingestedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ObservationValue'
+       *   display name: 'ObservationPeriod'
        */
-      observationValue: $PropertyDef<'double', 'nullable', 'single'>;
+      observationPeriod: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PeriodQuarter'
+       *   display name: 'ObservedValue'
        */
-      periodQuarter: $PropertyDef<'integer', 'nullable', 'single'>;
+      observedValue: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PeriodYear'
+       *   display name: 'OntologyVerificationState'
        */
-      periodYear: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

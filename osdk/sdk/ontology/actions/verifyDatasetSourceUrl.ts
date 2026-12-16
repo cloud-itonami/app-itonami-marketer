@@ -11,8 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace verifyDatasetSourceUrl {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    collectionStatus: {
-      displayName: 'CollectionStatus';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    catalogStatus: {
+      displayName: 'CatalogStatus';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -22,12 +28,6 @@ export namespace verifyDatasetSourceUrl {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    datasetId: {
-      displayName: 'DatasetId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -53,11 +53,23 @@ export namespace verifyDatasetSourceUrl {
       nullable: false;
       type: 'string';
     };
-    lastVerifiedAt: {
-      displayName: 'LastVerifiedAt';
+    lastValidatedAt: {
+      displayName: 'LastValidatedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     sourceName: {
       displayName: 'SourceName';
@@ -80,8 +92,14 @@ export namespace verifyDatasetSourceUrl {
     updateFrequency: {
       displayName: 'UpdateFrequency';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
+    };
+    urlValidated: {
+      displayName: 'UrlValidated';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
     };
     validationDigest: {
       displayName: 'ValidationDigest';
@@ -92,14 +110,14 @@ export namespace verifyDatasetSourceUrl {
   };
 
   /**
-   * Checks the sourceUrl of a catalog entry for a 2xx HTTP response and updates collectionStatus and lastVerifiedAt accordingly.
+   * Checks whether the source URL for a dataset catalog entry returns a 2xx HTTP status and updates the urlValidated and lastValidatedAt properties accordingly.
    */
   export interface Params {
-    readonly collectionStatus?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly catalogStatus?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly datasetId: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -109,7 +127,11 @@ export namespace verifyDatasetSourceUrl {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastVerifiedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly lastValidatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly sourceName: ActionParam.PrimitiveType<'string'>;
 
@@ -117,7 +139,9 @@ export namespace verifyDatasetSourceUrl {
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly updateFrequency?: ActionParam.PrimitiveType<'string'> | null;
+    readonly updateFrequency: ActionParam.PrimitiveType<'string'>;
+
+    readonly urlValidated?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
   }
@@ -125,7 +149,7 @@ export namespace verifyDatasetSourceUrl {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Checks the sourceUrl of a catalog entry for a 2xx HTTP response and updates collectionStatus and lastVerifiedAt accordingly.
+     * Checks whether the source URL for a dataset catalog entry returns a 2xx HTTP status and updates the urlValidated and lastValidatedAt properties accordingly.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: verifyDatasetSourceUrl.Params,
@@ -140,30 +164,33 @@ export namespace verifyDatasetSourceUrl {
 }
 
 /**
- * Checks the sourceUrl of a catalog entry for a 2xx HTTP response and updates collectionStatus and lastVerifiedAt accordingly.
+ * Checks whether the source URL for a dataset catalog entry returns a 2xx HTTP status and updates the urlValidated and lastValidatedAt properties accordingly.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [collectionStatus]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} [catalogStatus]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} datasetId
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastVerifiedAt]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastValidatedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} sourceName
  * @param {ActionParam.PrimitiveType<"string">} sourceUrl
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
- * @param {ActionParam.PrimitiveType<"string">} [updateFrequency]
+ * @param {ActionParam.PrimitiveType<"string">} updateFrequency
+ * @param {ActionParam.PrimitiveType<"boolean">} [urlValidated]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface verifyDatasetSourceUrl extends ActionDefinition<verifyDatasetSourceUrl.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'verifyDatasetSourceUrl';
-    description: 'Checks the sourceUrl of a catalog entry for a 2xx HTTP response and updates collectionStatus and lastVerifiedAt accordingly.';
+    description: 'Checks whether the source URL for a dataset catalog entry returns a 2xx HTTP status and updates the urlValidated and lastValidatedAt properties accordingly.';
     displayName: 'Verify Dataset Source URL';
     modifiedEntities: {
       DatasetCatalogEntry: {

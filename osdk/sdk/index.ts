@@ -15,6 +15,8 @@ export {
   CatalogReport,
   ClassificationDimension,
   DatasetCatalogEntry,
+  RepositoryAnchor,
+  SekaiShushuDomain,
   ObservationFact,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';

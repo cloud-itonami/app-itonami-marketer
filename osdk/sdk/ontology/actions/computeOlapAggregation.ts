@@ -17,6 +17,12 @@ export namespace computeOlapAggregation {
       nullable: false;
       type: 'string';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     computedAt: {
       displayName: 'ComputedAt';
       multiplicity: false;
@@ -59,14 +65,26 @@ export namespace computeOlapAggregation {
       nullable: false;
       type: 'string';
     };
-    parquetPath: {
-      displayName: 'ParquetPath';
+    isStale: {
+      displayName: 'IsStale';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    resultRowCount: {
-      displayName: 'ResultRowCount';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    resultCount: {
+      displayName: 'ResultCount';
       multiplicity: false;
       nullable: false;
       type: 'integer';
@@ -86,10 +104,12 @@ export namespace computeOlapAggregation {
   };
 
   /**
-   * Creates a new aggregation by grouping observations by selected dimensions and computing cross-tabulation, trend, or share metrics.
+   * Computes an OLAP aggregation across observation facts grouped by specified dimensions, producing trend, share, or comparison analysis results.
    */
   export interface Params {
     readonly aggregationType: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly computedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -105,9 +125,13 @@ export namespace computeOlapAggregation {
 
     readonly groupByDimensions: ActionParam.PrimitiveType<'string'>;
 
-    readonly parquetPath?: ActionParam.PrimitiveType<'string'> | null;
+    readonly isStale?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly resultRowCount: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly resultCount: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace computeOlapAggregation {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new aggregation by grouping observations by selected dimensions and computing cross-tabulation, trend, or share metrics.
+     * Computes an OLAP aggregation across observation facts grouped by specified dimensions, producing trend, share, or comparison analysis results.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: computeOlapAggregation.Params,
@@ -132,13 +156,14 @@ export namespace computeOlapAggregation {
 }
 
 /**
- * Creates a new aggregation by grouping observations by selected dimensions and computing cross-tabulation, trend, or share metrics.
+ * Computes an OLAP aggregation across observation facts grouped by specified dimensions, producing trend, share, or comparison analysis results.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} aggregationType
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [computedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
@@ -146,15 +171,17 @@ export namespace computeOlapAggregation {
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"string">} groupByDimensions
- * @param {ActionParam.PrimitiveType<"string">} [parquetPath]
- * @param {ActionParam.PrimitiveType<"integer">} resultRowCount
+ * @param {ActionParam.PrimitiveType<"boolean">} [isStale]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} resultCount
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface computeOlapAggregation extends ActionDefinition<computeOlapAggregation.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'computeOlapAggregation';
-    description: 'Creates a new aggregation by grouping observations by selected dimensions and computing cross-tabulation, trend, or share metrics.';
+    description: 'Computes an OLAP aggregation across observation facts grouped by specified dimensions, producing trend, share, or comparison analysis results.';
     displayName: 'Compute OLAP Aggregation';
     modifiedEntities: {
       AggregationResult: {

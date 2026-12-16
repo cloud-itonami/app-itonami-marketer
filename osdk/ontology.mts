@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-marketer under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,22 +128,25 @@ export const objDatasetCatalogEntry = defineObject({
   apiName: "DatasetCatalogEntry",
   displayName: "Dataset Catalog Entry",
   pluralDisplayName: "Dataset Catalog Entrys",
-  description: "A metadata record in catalog.edn representing a single dataset source, with collection status and classification mapping.",
+  description: "A registered dataset in the catalog.edn source-of-truth, tracking metadata about official statistical sources (World Bank, OECD, IMF, UN, etc.) including URL validation status and",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    datasetId: str(),
-    sourceUrl: str(),
     sourceName: str(),
+    sourceUrl: str(),
     updateFrequency: str(),
-    collectionStatus: str(),
-    lastVerifiedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    urlValidated: bool(),
+    lastValidatedAt: ts(),
+    catalogStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -109,22 +156,25 @@ export const objObservationFact = defineObject({
   apiName: "ObservationFact",
   displayName: "Observation Fact",
   pluralDisplayName: "Observation Facts",
-  description: "A single measured data point (fact) linking a dataset, measure, and dimension values to a numeric result.",
+  description: "A single observed data point from a statistical dataset, representing a measured value for a specific country, time period, and classification dimension.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    datasetId: str(),
-    measureName: str(),
-    geoCode: str(),
-    periodYear: int(),
-    periodQuarter: int(),
-    observationValue: dbl(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    observedValue: dbl(),
+    observationPeriod: str(),
+    countryCode: str(),
+    classificationCode: str(),
+    classificationSystem: str(),
+    ingestedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -134,21 +184,25 @@ export const objClassificationDimension = defineObject({
   apiName: "ClassificationDimension",
   displayName: "Classification Dimension",
   pluralDisplayName: "Classification Dimensions",
-  description: "A normalized dimension value from a classification system (ISIC, COFOG, CPC, HS, age_band) used to categorize observations.",
+  description: "A normalized classification dimension used to categorize observations, supporting multiple systems (ISIC/NAICS/NACE for industry, COFOG for government spending, CPC/HS for products",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
+    dimensionName: str(),
     classificationSystem: str(),
     dimensionCode: str(),
-    dimensionLabel: str(),
-    parentCode: str(),
+    parentDimensionCode: str(),
     isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    registeredAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -158,7 +212,7 @@ export const objAggregationResult = defineObject({
   apiName: "AggregationResult",
   displayName: "Aggregation Result",
   pluralDisplayName: "Aggregation Results",
-  description: "A computed OLAP result (cross-tabulation, trend, or share) derived from observation facts grouped by dimensions.",
+  description: "An OLAP aggregation computed across observations, supporting cross-tabulations by country, industry, age, and product with trend, share, and comparison analyses.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -166,13 +220,16 @@ export const objAggregationResult = defineObject({
     entityId: str(),
     aggregationType: str(),
     groupByDimensions: str(),
-    resultRowCount: int(),
+    resultCount: int(),
     computedAt: ts(),
-    parquetPath: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isStale: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -182,28 +239,31 @@ export const objCatalogReport = defineObject({
   apiName: "CatalogReport",
   displayName: "Catalog Report",
   pluralDisplayName: "Catalog Reports",
-  description: "A point-in-time report generated by scripts/catalog-report.cljk summarizing the current state of the dataset catalog.",
+  description: "A generated report summarizing the current state of the dataset catalog, including validation results, coverage gaps, and dataset health metrics.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    reportTimestamp: ts(),
+    reportDate: ts(),
     totalEntries: int(),
-    verifiedCount: int(),
-    unreachableCount: int(),
-    reportOutput: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    validatedEntries: int(),
+    failedEntries: int(),
+    coverageRatio: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkDatasetHasObservations = defineLink({
-  apiName: "datasetHasObservations",
+export const linkDatasetContainsObservation = defineLink({
+  apiName: "datasetContainsObservation",
   one: {
     object: objDatasetCatalogEntry,
     metadata: {
@@ -225,31 +285,31 @@ export const linkDatasetHasObservations = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkObservationUsesDimension = defineLink({
-  apiName: "observationUsesDimension",
+export const linkObservationClassifiedBy = defineLink({
+  apiName: "observationClassifiedBy",
   one: {
     object: objObservationFact,
     metadata: {
-      apiName: "dimensions",
-      displayName: "dimensions",
-      pluralDisplayName: "dimensions",
+      apiName: "classifiedDimensions",
+      displayName: "classifiedDimensions",
+      pluralDisplayName: "classifiedDimensions",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objClassificationDimension,
     metadata: {
-      apiName: "appliedToObservation",
-      displayName: "appliedToObservation",
-      pluralDisplayName: "appliedToObservation",
+      apiName: "classifiedObservation",
+      displayName: "classifiedObservation",
+      pluralDisplayName: "classifiedObservation",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkAggregationDerivedFromObservations = defineLink({
-  apiName: "aggregationDerivedFromObservations",
+export const linkAggregationDerivedFrom = defineLink({
+  apiName: "aggregationDerivedFrom",
   one: {
     object: objAggregationResult,
     metadata: {
@@ -262,17 +322,17 @@ export const linkAggregationDerivedFromObservations = defineLink({
   toMany: {
     object: objObservationFact,
     metadata: {
-      apiName: "aggregatedInto",
-      displayName: "aggregatedInto",
-      pluralDisplayName: "aggregatedInto",
+      apiName: "derivedAggregation",
+      displayName: "derivedAggregation",
+      pluralDisplayName: "derivedAggregation",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkCatalogReportCoversEntries = defineLink({
-  apiName: "catalogReportCoversEntries",
+export const linkReportCoversCatalog = defineLink({
+  apiName: "reportCoversCatalog",
   one: {
     object: objCatalogReport,
     metadata: {
@@ -285,83 +345,95 @@ export const linkCatalogReportCoversEntries = defineLink({
   toMany: {
     object: objDatasetCatalogEntry,
     metadata: {
-      apiName: "reportSource",
-      displayName: "reportSource",
-      pluralDisplayName: "reportSource",
+      apiName: "coveringReport",
+      displayName: "coveringReport",
+      pluralDisplayName: "coveringReport",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkDimensionGroupsAggregation = defineLink({
+  apiName: "dimensionGroupsAggregation",
+  one: {
+    object: objClassificationDimension,
+    metadata: {
+      apiName: "groupedAggregations",
+      displayName: "groupedAggregations",
+      pluralDisplayName: "groupedAggregations",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAggregationResult,
+    metadata: {
+      apiName: "groupingDimension",
+      displayName: "groupingDimension",
+      pluralDisplayName: "groupingDimension",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "marketerMarketStatisticsToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "marketerMarketStatisticsGovernedRecords",
+      displayName: "marketerMarketStatisticsGovernedRecords",
+      pluralDisplayName: "marketerMarketStatisticsGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objDatasetCatalogEntry,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "marketerMarketStatisticsToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "marketerMarketStatisticsDomainItems",
+      displayName: "marketerMarketStatisticsDomainItems",
+      pluralDisplayName: "marketerMarketStatisticsDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objDatasetCatalogEntry,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionVerifyDatasetSourceUrl = defineCreateObjectAction({
   objectType: objDatasetCatalogEntry,
   apiName: "verify-dataset-source-url",
   displayName: "Verify Dataset Source URL",
-  description: "Checks the sourceUrl of a catalog entry for a 2xx HTTP response and updates collectionStatus and lastVerifiedAt accordingly.",
+  description: "Checks whether the source URL for a dataset catalog entry returns a 2xx HTTP status and updates the urlValidated and lastValidatedAt properties accordingly.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    datasetId: reqStr(),
-    sourceUrl: reqStr(),
     sourceName: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionNormalizeObservationDimensions = defineCreateObjectAction({
-  objectType: objObservationFact,
-  apiName: "normalize-observation-dimensions",
-  displayName: "Normalize Observation Dimensions",
-  description: "Maps raw classification codes from a source dataset to the canonical ClassificationDimension codes (e.g., IPQC to ISIC Rev.5).",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    datasetId: reqStr(),
-    measureName: reqStr(),
-    geoCode: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionComputeOlapAggregation = defineCreateObjectAction({
-  objectType: objAggregationResult,
-  apiName: "compute-olap-aggregation",
-  displayName: "Compute OLAP Aggregation",
-  description: "Creates a new aggregation by grouping observations by selected dimensions and computing cross-tabulation, trend, or share metrics.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    aggregationType: reqStr(),
-    groupByDimensions: reqStr(),
-    resultRowCount: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionGenerateCatalogReport = defineCreateObjectAction({
-  objectType: objCatalogReport,
-  apiName: "generate-catalog-report",
-  displayName: "Generate Catalog Report",
-  description: "Runs the catalog-report script to produce a point-in-time summary of dataset verification status across all catalog entries.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    reportTimestamp: reqTs(),
-    totalEntries: reqInt(),
-    verifiedCount: reqInt(),
+    sourceUrl: reqStr(),
+    updateFrequency: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -374,13 +446,70 @@ export const actionRegisterClassificationDimension = defineCreateObjectAction({
   objectType: objClassificationDimension,
   apiName: "register-classification-dimension",
   displayName: "Register Classification Dimension",
-  description: "Adds a new dimension value to a classification system, optionally linking it to a parent dimension for hierarchical rollup.",
+  description: "Registers a new classification dimension within a specified system (ISIC, COFOG, CPC, etc.) with optional parent hierarchy and activates it for use in observation normalization.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
+    dimensionName: reqStr(),
     classificationSystem: reqStr(),
     dimensionCode: reqStr(),
-    dimensionLabel: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionNormalizeObservationDimensions = defineCreateObjectAction({
+  objectType: objObservationFact,
+  apiName: "normalize-observation-dimensions",
+  displayName: "Normalize Observation Dimensions",
+  description: "Applies normalization rules to map raw classification codes from source datasets into the canonical dimension codes, handling system aliasing (e.g., IPQC to ISIC) and age band stan",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    observedValue: reqDbl(),
+    observationPeriod: reqStr(),
+    countryCode: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionComputeOlapAggregation = defineCreateObjectAction({
+  objectType: objAggregationResult,
+  apiName: "compute-olap-aggregation",
+  displayName: "Compute OLAP Aggregation",
+  description: "Computes an OLAP aggregation across observation facts grouped by specified dimensions, producing trend, share, or comparison analysis results.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    aggregationType: reqStr(),
+    groupByDimensions: reqStr(),
+    resultCount: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionGenerateCatalogReport = defineCreateObjectAction({
+  objectType: objCatalogReport,
+  apiName: "generate-catalog-report",
+  displayName: "Generate Catalog Report",
+  description: "Generates a point-in-time report summarizing dataset catalog health, including validation coverage, failed entries, and overall catalog completeness metrics.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    reportDate: reqTs(),
+    totalEntries: reqInt(),
+    validatedEntries: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
